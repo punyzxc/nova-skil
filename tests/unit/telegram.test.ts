@@ -7,7 +7,7 @@ function deps(): TelegramDependencies {
   return { secret: 'test-webhook-secret', hasUpdate: vi.fn(async () => false), append: vi.fn(async () => {}), send: vi.fn(async () => {}), now: () => new Date('2026-08-31T12:00:00Z') };
 }
 function update(text: string, id = 1) {
-  return { update_id: id, message: { message_id: 10, chat: { id: 123, type: 'private' }, text, reply_to_message: { text: EMAIL_PROMPT, from: { is_bot: true } } } };
+  return { update_id: id, message: { message_id: 10, chat: { id: 123, type: 'private' }, text } };
 }
 function request(body: unknown, secret = 'test-webhook-secret') {
   return new Request('http://localhost/api/telegram', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': secret }, body: JSON.stringify(body) });
@@ -36,24 +36,22 @@ describe('Telegram webhook', () => {
   });
   it('rejects invalid update schema', async () => expect((await handleTelegram(request({ update_id: '1' }), deps())).status).toBe(400));
   it('bounds streamed body even without content length', async () => expect((await handleTelegram(request('x'.repeat(MAX_BODY_BYTES)), deps())).status).toBe(413));
-  it('explains public demo privacy on /start and /help', async () => {
+  it.each(['/start', '/help'])('explains public demo privacy on %s', async (command) => {
     const d = deps();
-    await handleTelegram(request(update('/start')), d);
-    await handleTelegram(request(update('/help')), d);
-    expect(d.send).toHaveBeenCalledWith(123, EMAIL_PROMPT, true);
+    await handleTelegram(request(update(command)), d);
+    expect(d.send).toHaveBeenCalledTimes(1);
+    expect(d.send).toHaveBeenCalledWith(123, EMAIL_PROMPT);
+    expect(EMAIL_PROMPT).toContain('всем, у кого есть ссылка');
+    expect(EMAIL_PROMPT).toContain('test@example.com');
     expect(d.append).not.toHaveBeenCalled();
   });
-  it('requires a reply to privacy prompt before saving a direct email', async () => {
-    const d = deps(); const u = update('test@example.com');
-    u.message.reply_to_message.text = 'unrelated';
-    await handleTelegram(request(u), d);
-    expect(d.send).toHaveBeenCalledWith(123, EMAIL_PROMPT, true);
-    expect(d.append).not.toHaveBeenCalled();
-  });
-  it('writes before confirming success', async () => {
+  it('accepts a direct private email and confirms without echoing it', async () => {
     const d = deps();
     expect((await handleTelegram(request(update('test@example.com')), d)).status).toBe(200);
     expect(d.append).toHaveBeenCalledWith('test@example.com', '2026-08-31T12:00:00.000Z', 1);
+    expect(d.send).toHaveBeenCalledTimes(1);
+    expect(d.send).toHaveBeenCalledWith(123, expect.stringContaining('Email сохранён'));
+    expect(vi.mocked(d.send).mock.calls[0][1]).not.toContain('test@example.com');
     expect(vi.mocked(d.append).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(d.send).mock.invocationCallOrder[0]);
   });
   it('skips a previously saved update but resends confirmation', async () => {
@@ -92,11 +90,12 @@ describe('Telegram webhook', () => {
     const d = deps(); await handleTelegram(request(update('')), d);
     expect(d.append).not.toHaveBeenCalled(); expect(d.send).toHaveBeenCalled();
   });
-  it('reopens the privacy reply prompt after an invalid email and saves a corrected reply', async () => {
+  it('sends one hint for invalid input and saves the corrected email', async () => {
     const d = deps();
     expect((await handleTelegram(request(update('invalid-address', 210)), d)).status).toBe(200);
     expect(d.append).not.toHaveBeenCalled();
-    expect(d.send).toHaveBeenLastCalledWith(123, EMAIL_PROMPT, true);
+    expect(d.send).toHaveBeenCalledTimes(1);
+    expect(d.send).toHaveBeenCalledWith(123, expect.stringContaining('test@example.com'));
     expect((await handleTelegram(request(update('corrected@example.com', 211)), d)).status).toBe(200);
     expect(d.append).toHaveBeenCalledWith('corrected@example.com', '2026-08-31T12:00:00.000Z', 211);
   });

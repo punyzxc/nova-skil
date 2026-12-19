@@ -67,10 +67,14 @@ export function createDependencies(config: IntegrationConfig): TelegramDependenc
 }
 
 function telegramSender(botToken: string): TelegramDependencies["send"] {
-  return async (chatId, text, prompt = false) => {
-      const result = await apiJson(`https://api.telegram.org/bot${botToken}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text, ...(prompt ? { reply_markup: { force_reply: true, input_field_placeholder: 'test@example.com' } } : {}) }) });
-      if (result.ok !== true) throw new Error('Telegram message not confirmed');
-    };
+  return async (chatId, text) => {
+    const result = await apiJson(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text }),
+    });
+    if (result.ok !== true) throw new Error('Telegram message not confirmed');
+  };
 }
 
 // Keep the bot reachable during setup, but never accept an email without storage.

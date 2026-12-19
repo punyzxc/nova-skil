@@ -1,14 +1,15 @@
 import { timingSafeEqual } from 'node:crypto';
 
 export const MAX_BODY_BYTES = 16_384;
-export const EMAIL_PROMPT = 'Это демонстрационный бот NovaSkill. Email и время записи будут видны всем, у кого есть ссылка на итоговую Google Таблицу. Используйте тестовый адрес, например test@example.com. Ответьте на это сообщение одним email, чтобы сохранить его.';
+const DEMO_NOTICE = 'Email и время записи будут видны всем, у кого есть ссылка на таблицу. Используйте только тестовый адрес test@example.com.';
+export const EMAIL_PROMPT = 'NovaSkill · Демо\n\n' + DEMO_NOTICE + '\n\nОтправьте один email отдельным сообщением. Я сохраню его на листе «Задача 2» в Google Таблицах.';
 
 export interface TelegramDependencies {
   secret: string;
   storageUnavailable?: boolean;
   hasUpdate: (updateId: number) => Promise<boolean>;
   append: (email: string, timestamp: string, updateId: number) => Promise<void>;
-  send: (chatId: number, text: string, prompt?: boolean) => Promise<void>;
+  send: (chatId: number, text: string) => Promise<void>;
   now?: () => Date;
 }
 
@@ -84,33 +85,27 @@ async function processMessage(message: Record<string, unknown>, updateId: number
   try {
     const text = typeof message.text === 'string' ? message.text.trim() : '';
     if (deps.storageUnavailable) {
-      const status = text.startsWith('/') ? 'NovaSkill • Демонстрационный бот' : 'Адрес не сохранён.';
-      await deps.send(chatId, status + ' Сейчас запись в Google Таблицу недоступна. Попробуйте /start позже. Записи будут видны всем по ссылке, поэтому используйте только тестовый адрес test@example.com.');
+      const status = text.startsWith('/') ? 'NovaSkill · Демо' : 'Адрес не сохранён';
+      await deps.send(chatId, status + '\n\nЗапись в таблицу временно недоступна. Попробуйте /start позже.\n\n' + DEMO_NOTICE);
       return Response.json({ ok: true });
     }
     if (/^\/(start|help)(?:@\w+)?(?:\s|$)/i.test(text)) {
-      await deps.send(chatId, EMAIL_PROMPT, true);
+      await deps.send(chatId, EMAIL_PROMPT);
       return Response.json({ ok: true });
     }
     const email = normalizeEmail(text);
     if (!email) {
-      await deps.send(chatId, 'Отправьте один email, например test@example.com. Для инструкции — /help.');
-      await deps.send(chatId, EMAIL_PROMPT, true);
-      return Response.json({ ok: true });
-    }
-    const reply = message.reply_to_message;
-    if (!object(reply) || reply.text !== EMAIL_PROMPT || !object(reply.from) || reply.from.is_bot !== true) {
-      await deps.send(chatId, EMAIL_PROMPT, true);
+      await deps.send(chatId, 'Проверьте формат email\n\nОтправьте один адрес без пояснений. ' + DEMO_NOTICE);
       return Response.json({ ok: true });
     }
     if (!(await deps.hasUpdate(updateId))) {
       await deps.append(email, (deps.now?.() ?? new Date()).toISOString(), updateId);
     }
-    await deps.send(chatId, 'Email сохранён в Google Таблицу на лист «Задача 2».');
+    await deps.send(chatId, 'Email сохранён\n\nЗапись добавлена на лист «Задача 2» в Google Таблицах.');
     return Response.json({ ok: true });
   } catch {
     // Do not log API responses: they can contain tokens or submitted addresses.
-    try { await deps.send(chatId, 'Не удалось подтвердить запись. Сервис повторит попытку автоматически. Если подтверждение не придёт, используйте /help и повторите позже.'); } catch { /* Telegram will retry the update. */ }
+    try { await deps.send(chatId, 'Не удалось подтвердить запись\n\nПовторю попытку автоматически. Отправлять адрес повторно не нужно.'); } catch { /* Telegram will retry the update. */ }
     return Response.json({ error: 'Integration temporarily unavailable' }, { status: 503, headers: { 'Retry-After': '10' } });
   }
 }
