@@ -175,3 +175,15 @@ describe('server integration configuration', () => {
     try { expect(readConfig()).toBeNull(); } finally { vi.unstubAllEnvs(); }
   });
 });
+
+it('warns users without collecting email when Sheets credentials are absent', async () => {
+  const d = deps();
+  d.storageUnavailable = true;
+  for (const [i, text] of ['/start', '/help', 'test@example.com'].entries()) {
+    expect((await handleTelegram(request(update(text, i + 1)), d)).status).toBe(200);
+  }
+  expect(d.send).toHaveBeenCalledTimes(3);
+  expect(d.send).toHaveBeenLastCalledWith(123, expect.stringContaining('Адрес не сохранён'));
+  expect(d.hasUpdate).not.toHaveBeenCalled();
+  expect(d.append).not.toHaveBeenCalled();
+});

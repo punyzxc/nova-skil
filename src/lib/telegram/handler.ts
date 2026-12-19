@@ -5,6 +5,7 @@ export const EMAIL_PROMPT = 'Это демонстрационный бот Nova
 
 export interface TelegramDependencies {
   secret: string;
+  storageUnavailable?: boolean;
   hasUpdate: (updateId: number) => Promise<boolean>;
   append: (email: string, timestamp: string, updateId: number) => Promise<void>;
   send: (chatId: number, text: string, prompt?: boolean) => Promise<void>;
@@ -82,6 +83,11 @@ async function processMessage(message: Record<string, unknown>, updateId: number
   const chatId = (message.chat as { id: number }).id;
   try {
     const text = typeof message.text === 'string' ? message.text.trim() : '';
+    if (deps.storageUnavailable) {
+      const status = text.startsWith('/') ? 'NovaSkill • Демонстрационный бот' : 'Адрес не сохранён.';
+      await deps.send(chatId, status + ' Сейчас запись в Google Таблицу недоступна. Попробуйте /start позже. Записи будут видны всем по ссылке, поэтому используйте только тестовый адрес test@example.com.');
+      return Response.json({ ok: true });
+    }
     if (/^\/(start|help)(?:@\w+)?(?:\s|$)/i.test(text)) {
       await deps.send(chatId, EMAIL_PROMPT, true);
       return Response.json({ ok: true });

@@ -14,12 +14,13 @@ const { eveningWindowLabel } = reportBaseline;
 
 export function Evening() {
   const {
+    ready,
     input: { eveningManagers: count, managers },
     setInput,
   } = useScenario();
   const change = (value: number) => setInput((prev) => ({ ...prev, eveningManagers: value }));
   return (
-    <div className="evening">
+    <fieldset disabled={!ready} className="evening" aria-label="Покрытие вечернего окна">
       <div className="evening-head">
         <label htmlFor="evening-count">Вечером в смене</label>
         <div className="evening-step">
@@ -63,7 +64,7 @@ export function Evening() {
         Допущение модели — каждый работает с {eveningWindowLabel.replace("–", " до ")} без перерыва. Эти часы
         уже входят в смену.
       </p>
-    </div>
+    </fieldset>
   );
 }
 

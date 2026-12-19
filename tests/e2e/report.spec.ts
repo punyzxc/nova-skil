@@ -117,6 +117,7 @@ test("all requested viewports have no page overflow and real screenshots", async
 
 test("motion is interruptible and reduced motion disables capacity tween", async ({ page }) => {
   await page.goto("/#workforce");
+  await expect(page.getByRole("button", {name: "Выбрать 9 менеджеров в смене"})).toBeEnabled();
   const measurements = await page.evaluate(async () => {
     const button = document.querySelector<HTMLButtonElement>('[aria-label="Выбрать 9 менеджеров в смене"]')!;
     const fill = document.querySelector<HTMLElement>(".capacity-fill")!;

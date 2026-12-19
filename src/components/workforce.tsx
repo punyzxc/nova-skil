@@ -15,7 +15,7 @@ const statusLabels: Record<WorkforceStatus, string> = {
 };
 
 export default function Workforce() {
-  const { input: parameters, setInput: setParameters, minimum: result, selected } = useScenario();
+  const { ready, input: parameters, setInput: setParameters, minimum: result, selected } = useScenario();
   const alternate = calculateScenario({
     ...parameters,
     shiftsPerWeek: parameters.shiftsPerWeek === 5 ? 6 : 5,
@@ -35,7 +35,12 @@ export default function Workforce() {
   }
 
   return (
-    <div className="planner" data-status={result.status}>
+    <fieldset
+      disabled={!ready}
+      aria-label="Параметры смены и штат"
+      className="planner"
+      data-status={result.status}
+    >
       <div className="planner-main">
         <div className="planner-topline">
           <h3>Состав смены</h3>
@@ -311,6 +316,6 @@ export default function Workforce() {
           в текущую смену.
         </p>
       </aside>
-    </div>
+    </fieldset>
   );
 }

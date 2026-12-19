@@ -62,9 +62,21 @@ export function createDependencies(config: IntegrationConfig): TelegramDependenc
       const result = await sheets("'Задача 2'!A:C", ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: JSON.stringify({ majorDimension: 'ROWS', values: [[email, timestamp, String(updateId)]] }) });
       if (!result.updates || typeof result.updates !== 'object' || (result.updates as { updatedRows?: number }).updatedRows !== 1) throw new Error('Unconfirmed Sheets write');
     },
-    async send(chatId, text, prompt = false) {
-      const result = await apiJson(`https://api.telegram.org/bot${config.botToken}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text, ...(prompt ? { reply_markup: { force_reply: true, input_field_placeholder: 'test@example.com' } } : {}) }) });
-      if (result.ok !== true) throw new Error('Telegram message not confirmed');
-    },
+    send: telegramSender(config.botToken),
   };
+}
+
+function telegramSender(botToken: string): TelegramDependencies["send"] {
+  return async (chatId, text, prompt = false) => {
+      const result = await apiJson(`https://api.telegram.org/bot${botToken}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text, ...(prompt ? { reply_markup: { force_reply: true, input_field_placeholder: 'test@example.com' } } : {}) }) });
+      if (result.ok !== true) throw new Error('Telegram message not confirmed');
+    };
+}
+
+// Keep the bot reachable during setup, but never accept an email without storage.
+export function setupOnly(): TelegramDependencies | null {
+  const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_WEBHOOK_SECRET: secret } = process.env;
+  if (!token || !secret || !/^\d+:[A-Za-z0-9_-]+$/.test(token) || !/^[A-Za-z0-9_-]{16,256}$/.test(secret)) return null;
+  async function unavailable(): Promise<never> { throw new Error("Storage unavailable"); }
+  return { secret, storageUnavailable: true, send: telegramSender(token), hasUpdate: unavailable, append: unavailable };
 }

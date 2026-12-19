@@ -7,6 +7,7 @@ test("evening allocation and roster follow the scenario, including a fresh share
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/#operations");
   const range = page.locator("#evening-count");
+  await expect(range).toBeEnabled();
   await range.focus();
   await page.keyboard.press("End");
   await expect(range).toHaveValue("7");

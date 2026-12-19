@@ -1,3 +1,9 @@
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
 .evening {
   margin: 2em 0 0;
   border-top: 1px solid #475064;

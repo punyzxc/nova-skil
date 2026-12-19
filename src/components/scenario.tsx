@@ -19,6 +19,7 @@ import {
 } from "@/lib/scenario";
 
 type ScenarioContextValue = ReturnType<typeof calculateScenario> & {
+  ready: boolean;
   input: ScenarioInput;
   setInput: Dispatch<SetStateAction<ScenarioInput>>;
 };
@@ -58,6 +59,8 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <ScenarioContext value={{ input, setInput, ...calculateScenario(input) }}>{children}</ScenarioContext>
+    <ScenarioContext value={{ ready: draft !== null, input, setInput, ...calculateScenario(input) }}>
+      {children}
+    </ScenarioContext>
   );
 }
