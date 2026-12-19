@@ -1,0 +1,223 @@
+.evening {
+  margin: 2em 0 0;
+  border-top: 1px solid #475064;
+  padding-top: 1.2em;
+}
+.evening-head,
+.evening-step,
+.scenario-actions,
+.scenario-actions button,
+.evening-seats {
+  display: flex;
+  align-items: center;
+}
+.evening-head {
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 540;
+  line-height: 1.2;
+}
+.evening-step button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #7b88a0;
+  border-radius: 50%;
+}
+.evening-step output {
+  min-width: 5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.evening-seats {
+  position: relative;
+  gap: 4px;
+  height: 44px;
+  isolation: isolate;
+}
+.evening-seats i {
+  height: 15px;
+  background: #4c5a76;
+  flex: 1;
+  transform: skewX(-14deg);
+  transition:
+    background-color 0.18s,
+    transform 0.2s var(--ease);
+}
+.evening-seats .on {
+  background: #ff7646;
+  transform: skewX(-14deg) scaleY(1.3);
+}
+.evening-seats input {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  cursor: ew-resize;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.evening-seats:focus-within {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.evening-result {
+  margin: 0.35em 0;
+}
+.evening-result b {
+  font-size: 1.33em;
+  color: #ff885f;
+}
+.evening-result .animated-number {
+  font-variant-numeric: tabular-nums;
+}
+.scenario-decision {
+  margin-top: 2.2em;
+  border-top: 1px solid #ad9687;
+  padding-top: 2.2em;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--gap);
+}
+.scenario-decision strong {
+  display: block;
+  font-size: clamp(44px, 4.8vw, 100px);
+  line-height: 1.25;
+  letter-spacing: -0.065em;
+  color: #1132c2;
+}
+.scenario-decision p + p {
+  margin-top: 0.6em;
+}
+.scenario-actions {
+  flex-wrap: wrap;
+  gap: 0 1.5em;
+  margin-top: 0.75em;
+}
+.scenario-actions button {
+  font-size: 0.94em;
+  gap: 8px;
+  min-height: 44px;
+}
+.scenario-actions span {
+  font-size: 0.85em;
+}
+.scenario-actions textarea {
+  width: 100%;
+}
+@media (hover: hover) {
+  .evening-step button:hover:not(:disabled) {
+    background: #35425e;
+  }
+  .scenario-actions button:hover {
+    color: var(--blue);
+  }
+}
+@media (max-width: 1050px) {
+  .evening-head {
+    flex-wrap: wrap;
+  }
+  .evening-step output {
+    min-width: 4.5em;
+  }
+}
+@media (max-width: 740px) {
+  .evening-head {
+    font-size: 15px;
+  }
+  .scenario-decision {
+    grid-template-columns: 1fr;
+    gap: 1em;
+  }
+}
+@media print {
+  .evening-step button,
+  .evening-seats input,
+  .scenario-actions,
+  .advanced-settings,
+  .planner input,
+  .manager-stepper button,
+  .segmented button[aria-pressed="false"],
+  #methodology {
+    display: none;
+  }
+  .evening {
+    margin-top: 0.8em;
+  }
+  .evening-seats {
+    height: 30px;
+  }
+  #operations .operations-grid {
+    margin: 1.4em 0;
+  }
+  #operations .dial {
+    max-height: 275px;
+  }
+  #operations .contractor {
+    padding-block: 1.1em;
+    gap: 0.8em;
+  }
+  .segmented {
+    background: none;
+    padding: 0;
+  }
+  .segmented button[aria-pressed="true"],
+  .scenario-table button,
+  .scenario-selected .text-button {
+    color: inherit;
+    background: none;
+    padding: 0;
+    min-height: 0;
+    border: none;
+  }
+  .scenario-table button {
+    font-size: inherit;
+  }
+  #recommendation {
+    padding-block: 42px;
+  }
+  #recommendation .roadmap {
+    margin: 2.5em 0;
+  }
+  .scenario-decision {
+    break-inside: avoid;
+  }
+  .planner .team {
+    margin-block: 12px;
+  }
+  .planner .status-line {
+    padding-block: 10px;
+  }
+  .planner .planner-metrics {
+    padding-block: 14px;
+  }
+  .planner .schedule {
+    margin: 0.4em 0;
+  }
+  #workforce .planner h3 {
+    min-height: auto;
+  }
+  #workforce .scenario-table {
+    margin-block: 0.8em;
+  }
+}
+.animated-number > [aria-hidden] {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.evening-model .dial {
+  margin-inline: auto;
+  display: block;
+}
+@media print {
+  .animated-number > [aria-hidden] {
+    display: none;
+  }
+  .animated-number .sr-only {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
