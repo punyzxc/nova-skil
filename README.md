@@ -1,4 +1,14 @@
+<p><img src=".github/cover.svg" width="100%" alt="NovaSkill: отдел продаж в цифрах"></p>
+
 # NovaSkill — Sales / 2026
+
+<p>
+  <a href="https://nova-skil.vercel.app/"><img src=".github/badges/live.svg" height="32" alt="Open the site"></a>
+  <a href="LICENSE"><img src=".github/badges/license.svg" height="32" alt="license: MIT"></a>
+  <a href="package.json"><img src=".github/badges/node.svg" height="32" alt="node: 24"></a>
+  <a href="tsconfig.json"><img src=".github/badges/ts.svg" height="32" alt="TypeScript: strict"></a>
+  <a href="package.json"><img src=".github/badges/next.svg" height="32" alt="Next.js: 16"></a>
+</p>
 
 Интерактивный отчёт о переходе от подрядчика к собственному отделу продаж. Исторические показатели за июнь–август 2026 года синтетические. Данные тёплых контактов и горячих заявок рассматриваются отдельно.
 
@@ -44,3 +54,7 @@ npm run start
 ## Технологии
 
 Next.js App Router, React, TypeScript, SVG, Motion, Lucide. Исходные данные расположены в `src/data/novaskill.ts`, расчёты в `src/lib/calculations.ts` и `src/lib/scenario.ts`. [Лицензия шрифта Onest](docs/ONEST-LICENSE.txt).
+
+## Лицензия
+
+Собственный код распространяется по лицензии [MIT](LICENSE). Шрифт Onest сохраняет [свою лицензию](docs/ONEST-LICENSE.txt).
